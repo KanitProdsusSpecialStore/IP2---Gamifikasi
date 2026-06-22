@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hospitality Express: The Empathy Switch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        space: {
+                            900: '#0B0914',
+                            800: '#161224',
+                            neon: '#00F0FF',
+                            pink: '#FF007A',
+                            purple: '#8A2BE2'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                        'swipe-left': 'swipeLeft 0.3s forwards',
+                        'swipe-right': 'swipeRight 0.3s forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        },
+                        swipeLeft: {
+                            'to': { transform: 'translateX(-150%) rotate(-20deg)', opacity: '0' }
+                        },
+                        swipeRight: {
+                            'to': { transform: 'translateX(150%) rotate(20deg)', opacity: '0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0914;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(138, 43, 226, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.15), transparent 25%);
+            color: white;
+            overflow-x: hidden;
+        }
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(22, 18, 36, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        /* Custom Scrollbar for mobile */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 10px; }
+
+        /* Starry background effect */
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 160px 120px, #ddd, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: moveStars 100s linear infinite;
+        }
+        @keyframes moveStars { from { background-position: 0 0; } to { background-position: -10000px 5000px; } }
+        
+        .hide { display: none !important; }
+        .text-glow { text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+        .text-glow-pink { text-shadow: 0 0 10px rgba(255, 0, 122, 0.5); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-space-pink selection:text-white">
+
+    <div class="stars"></div>
+
+    <!-- AUDIO TOGGLE -->
+    <button id="btnMute" class="fixed top-4 right-4 z-50 glass rounded-full p-3 hover:bg-white/10 transition hide text-space-neon">
+        <i class="ph ph-speaker-high text-2xl"></i>
+    </button>
+
+    <!-- SCREEN 1: LOGIN / GATEWAY -->
+    <div id="screen-login" class="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto min-h-screen">
+        <div class="glass w-full rounded-3xl p-8 transform transition-all animate-float">
+            <div class="text-center mb-8">
+                <i class="ph-duotone ph-planet text-6xl text-space-neon mb-2 inline-block"></i>
+                <h1 class="font-space text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-space-neon to-space-pink">
+                    HOSPITALITY EXPRESS
+                </h1>
+                <p class="text-sm text-gray-400 mt-2 tracking-widest">THE EMPATHY SWITCH</p>
+            </div>
+
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Nama Operator</label>
+                    <input type="text" id="playerName" required class="w-full bg-space-800/50 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-space-neon focus:ring-1 focus:ring-space-neon transition" placeholder="Masukkan Nama...">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Nomor Induk Karyawan (NIK)</label>
+                    <input type="text" id="playerNik" required class="w-full bg-space-800/50 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-space-neon focus:ring-1 focus:ring-space-neon transition" placeholder="Masukkan NIK...">
+                </div>
+                <button type="submit" class="w-full mt-6 bg-gradient-to-r from-space-neon to-blue-500 hover:to-blue-400 text-space-900 font-bold py-4 rounded-xl transition transform hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(0,240,255,0.4)]">
+                    ENTER SYSTEM <i class="ph ph-arrow-right ml-2"></i>
+                </button>
+            </form>
+        </div>
+        <p class="mt-8 text-xs text-gray-500 text-center font-space tracking-widest">
+            EDUCATION & TRAINING DEPT. &copy; 2026
+        </p>
+    </div>
+
+    <!-- SCREEN 2: MISSION BRIEFING -->
+    <div id="screen-briefing" class="flex-1 flex-col items-center justify-center p-6 w-full max-w-lg mx-auto min-h-screen hide">
+        <div class="glass w-full rounded-3xl p-6 md:p-8">
+            <h2 class="font-space text-2xl font-bold text-space-pink mb-4 text-glow-pink">
+                <i class="ph-fill ph-warning-circle mr-2"></i> MISSION BRIEFING
+            </h2>
+            
+            <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
+                <p class="text-sm font-semibold text-red-400 mb-1">EMERGENCY ALERT (WHY):</p>
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    Sistem komunikasi AI kantor sedang <strong>glitch!</strong> AI "Robot" perusahaan kita merespons klien dengan bahasa yang kaku, dingin, dan murni transaksional. Reputasi kita dalam bahaya!
+                </p>
+            </div>
+
+            <div class="space-y-4 text-sm text-gray-200">
+                <p><strong>Tugas Anda sebagai Filter Manusia:</strong></p>
+                <p>Teori <span class="text-space-neon font-semibold">Danny Meyer</span> menyebutkan:</p>
+                <ul class="list-none space-y-2 pl-2">
+                    <li class="flex items-start"><i class="ph-fill ph-robot text-gray-400 mr-2 mt-1"></i> <span><strong>Service (Monolog):</strong> Tindakan teknis operasional. Kaku, dingin. (Bahasa Robot)</span></li>
+                    <li class="flex items-start"><i class="ph-fill ph-heart text-space-pink mr-2 mt-1"></i> <span><strong>Hospitality (Dialog):</strong> Membuat orang merasa dipedulikan. Hangat, ramah. (Bahasa Tuan Rumah)</span></li>
+                </ul>
+                
+                <hr class="border-gray-700 my-4">
+                
+                <h3 class="font-bold text-space-neon">🎮 CARA BERMAIN:</h3>
+                <p>Kalimat akan muncul di layar. Anda memiliki <span class="text-yellow-400 font-bold">60 DETIK</span> untuk menyortir sebanyak mungkin!</p>
+                <div class="grid grid-cols-2 gap-4 mt-2">
+                    <div class="glass-panel p-3 rounded-lg text-center border-gray-600">
+                        <i class="ph-bold ph-arrow-left text-xl text-gray-400"></i><br>
+                        <span class="text-xs mt-1 block">Geser/Tombol KIRI</span>
+                        <span class="font-bold text-gray-300">BAHASA ROBOT</span>
+                    </div>
+                    <div class="glass-panel p-3 rounded-lg text-center border-space-pink/50">
+                        <i class="ph-bold ph-arrow-right text-xl text-space-pink"></i><br>
+                        <span class="text-xs mt-1 block">Geser/Tombol KANAN</span>
+                        <span class="font-bold text-space-pink">TUAN RUMAH</span>
+                    </div>
+                </div>
+                <p class="text-xs text-yellow-500 mt-2 bg-yellow-500/10 p-2 rounded">
+                    <i class="ph-fill ph-warning"></i> <strong>Hati-hati:</strong> Salah sortir akan memotong waktu Anda! Waktu operasional berharga, jangan membuangnya karena miskomunikasi.
+                </p>
+            </div>
+
+            <button id="btnStartGame" class="w-full mt-8 bg-gradient-to-r from-space-pink to-purple-600 hover:to-purple-500 text-white font-bold py-4 rounded-xl transition transform hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(255,0,122,0.4)]">
+                I'M READY! START MISSION
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: GAME CORE -->
+    <div id="screen-game" class="flex-1 flex-col p-4 w-full max-w-5xl mx-auto min-h-screen hide justify-between">
+        <!-- Top HUD -->
+        <div class="glass rounded-2xl p-4 mb-4">
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <p id="hudName" class="text-xs text-gray-400 font-space uppercase">OPERATOR</p>
+                    <p id="hudScore" class="text-xl font-bold text-space-neon">SCORE: 0</p>
+                </div>
+                <div class="text-right">
+                    <div id="comboDisplay" class="text-sm font-bold text-space-pink mb-1 opacity-0 transition-opacity">COMBO x2!</div>
+                    <div class="flex items-center justify-end text-yellow-400 font-space font-bold text-xl">
+                        <i class="ph-fill ph-timer mr-1"></i> <span id="hudTime">60</span>s
+                    </div>
+                </div>
+            </div>
+            <!-- Progress Gamification -->
+            <div class="w-full bg-gray-800 rounded-full h-2.5 mb-1 mt-2">
+                <div id="progressBar" class="bg-gradient-to-r from-space-neon to-space-pink h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <p class="text-[10px] text-right text-gray-500 mt-1">Sistem Disaring: <span id="hudProgressText">0/10</span></p>
+        </div>
+
+        <!-- Play Area: Kiri (Robot) - Tengah (Kartu) - Kanan (Host) -->
+        <div class="flex-1 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 my-4 w-full">
+            
+            <!-- BUTTON KIRI (Desktop Only - Sebelah Kiri Kartu) -->
+            <button id="btnLeftDesktop" class="hidden md:flex w-48 glass-panel border-gray-500 p-6 rounded-3xl flex-col items-center justify-center active:scale-95 transition-transform hover:bg-gray-800/50 h-64 z-20">
+                <div class="bg-gray-700 text-white rounded-full p-4 mb-4">
+                    <i class="ph-fill ph-robot text-4xl"></i>
+                </div>
+                <span class="font-bold text-gray-300 text-lg">ROBOT</span>
+                <span class="text-sm text-gray-500 mt-1 text-center">(Transaksional)</span>
+                <span class="text-xs text-gray-600 mt-4 border border-gray-600 px-2 py-1 rounded">⬅️ Kiri</span>
+            </button>
+
+            <!-- CARD AREA -->
+            <div class="flex-1 flex items-center justify-center w-full max-w-2xl relative perspective-1000 min-h-[250px] md:min-h-[350px]" id="cardArea">
+                <!-- Telah merubah posisi absolute agar tidak menutupi tombol di HP -->
+                <div id="activeCard" class="glass w-full h-full relative rounded-3xl p-6 md:p-10 flex flex-col justify-center items-center text-center transition-transform duration-300 shadow-2xl border border-white/20 z-10">
+                    <i class="ph-duotone ph-chat-centered-text text-4xl md:text-5xl text-gray-400 mb-4 md:mb-6 opacity-50"></i>
+                    <p id="questionText" class="text-lg md:text-2xl font-semibold leading-relaxed">
+                        "Loading data..."
+                    </p>
+                </div>
+            </div>
+
+            <!-- BUTTON KANAN (Desktop Only - Sebelah Kanan Kartu) -->
+            <button id="btnRightDesktop" class="hidden md:flex w-48 glass-panel border-space-pink p-6 rounded-3xl flex-col items-center justify-center active:scale-95 transition-transform hover:bg-space-pink/20 h-64 z-20">
+                <div class="bg-space-pink text-white rounded-full p-4 mb-4">
+                    <i class="ph-fill ph-heart text-4xl"></i>
+                </div>
+                <span class="font-bold text-space-pink text-lg text-center">TUAN RUMAH</span>
+                <span class="text-sm text-gray-400 mt-1 text-center">(Hospitality)</span>
+                <span class="text-xs text-space-pink/50 mt-4 border border-space-pink/50 px-2 py-1 rounded">Kanan ➡️</span>
+            </button>
+
+        </div>
+
+        <!-- Controls (Mobile Only - Berada di Bawah Kartu, aman dari tumpang tindih) -->
+        <div class="flex md:hidden gap-4 mt-auto mb-2 w-full max-w-md mx-auto z-20">
+            <button id="btnLeft" class="flex-1 glass-panel border-gray-500 p-4 rounded-2xl flex flex-col items-center justify-center active:scale-95 transition-transform hover:bg-gray-800/50">
+                <div class="bg-gray-700 text-white rounded-full p-3 mb-2">
+                    <i class="ph-fill ph-robot text-2xl"></i>
+                </div>
+                <span class="font-bold text-gray-300 text-sm">ROBOT</span>
+            </button>
+            
+            <button id="btnRight" class="flex-1 glass-panel border-space-pink p-4 rounded-2xl flex flex-col items-center justify-center active:scale-95 transition-transform hover:bg-space-pink/20">
+                <div class="bg-space-pink text-white rounded-full p-3 mb-2">
+                    <i class="ph-fill ph-heart text-2xl"></i>
+                </div>
+                <span class="font-bold text-space-pink text-sm text-center">TUAN RUMAH</span>
+            </button>
+        </div>
+        
+        <p class="text-center text-xs text-gray-500 mb-2 hidden md:block">Bisa juga gunakan tombol Panah Kiri ⬅️ / Kanan ➡️ di Keyboard</p>
+    </div>
+
+    <!-- SCREEN 4: POST-ACTION DEBRIEF -->
+    <div id="screen-result" class="flex-1 flex-col p-4 w-full max-w-lg mx-auto min-h-screen hide pb-20">
+        <div class="text-center mt-6 mb-6">
+            <h2 class="font-space text-3xl font-bold text-white mb-2" id="resultTitle">MISSION ACCOMPLISHED!</h2>
+            <p class="text-gray-400 text-sm" id="resultSubtitle">Mari kita lihat hasil filter komunikasi Anda.</p>
+        </div>
+
+        <!-- Score & Accuracy -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="glass rounded-2xl p-4 text-center border-t-4 border-space-neon">
+                <p class="text-xs text-gray-400 uppercase">Final Score</p>
+                <p class="text-3xl font-bold text-space-neon font-space" id="finalScore">0</p>
+            </div>
+            <div class="glass rounded-2xl p-4 text-center border-t-4 border-space-pink">
+                <p class="text-xs text-gray-400 uppercase">Accuracy Rate</p>
+                <p class="text-3xl font-bold text-space-pink font-space" id="accuracyRate">0%</p>
+            </div>
+        </div>
+
+        <!-- Badges Area -->
+        <div class="glass rounded-2xl p-4 mb-6 text-center" id="badgeContainer">
+            <p class="text-xs font-bold text-yellow-400 mb-3"><i class="ph-fill ph-medal"></i> LENCANA DIPEROLEH</p>
+            <div class="flex justify-center gap-3" id="badgesList">
+                <!-- Badges injected here -->
+            </div>
+        </div>
+
+        <!-- Performance Review (Feedback) -->
+        <div class="glass rounded-2xl p-5 mb-8">
+            <h3 class="font-bold text-lg mb-4 flex items-center border-b border-gray-700 pb-2">
+                <i class="ph-duotone ph-clipboard-text mr-2 text-space-neon"></i> PERFORMANCE REVIEW
+            </h3>
+            <div id="feedbackList" class="space-y-4 overflow-y-auto pr-2" style="max-height: 50vh;">
+                <!-- Feedbacks injected here -->
+            </div>
+        </div>
+
+        <button id="btnRestart" class="w-full bg-gradient-to-r from-gray-700 to-gray-600 hover:to-gray-500 text-white font-bold py-4 rounded-xl transition shadow-lg flex justify-center items-center">
+            <i class="ph-bold ph-arrow-counterclockwise mr-2"></i> KEMBALI KE SISTEM
+        </button>
+    </div>
+
+    <!-- MAIN SCRIPT -->
+    <script>
+        // --- 1. DATA & MATERI PEMBELAJARAN ---
+        // Konsep Danny Meyer: Service (Robot) vs Hospitality (Tuan Rumah)
+        const quizData = [
+            {
+                text: "Dokumen sudah diterima. Menunggu antrean.",
+                type: "robot",
+                feedback: "Kaku dan murni teknikal. Tidak ada sapaan atau sentuhan personal."
+            },
+            {
+                text: "Dokumennya sudah saya terima ya, Kak. Segera saya proses agar cepat selesai.",
+                type: "host",
+                feedback: "Ramah, menyebut panggilan hormat (Kak), dan memberi kejelasan niat membantu."
+            },
+            {
+                text: "Sistem sedang error. Coba lagi nanti.",
+                type: "robot",
+                feedback: "Menolak interaksi dan mengabaikan perasaan frustrasi pengguna."
+            },
+            {
+                text: "Halo tim, untuk meeting hari ini kita geser ke jam 3 ya, agar semua bisa ikut. Terima kasih!",
+                type: "host",
+                feedback: "Menjelaskan alasan (WHY) yang berpusat pada kepedulian partisipasi anggota tim."
+            },
+            {
+                text: "Laporan Anda salah. Revisi sekarang.",
+                type: "robot",
+                feedback: "Menghakimi dan memberikan instruksi dingin layaknya mesin."
+            },
+            {
+                text: "Terima kasih laporannya. Ada sedikit bagian yang perlu disesuaikan nih, mari kita bahas bareng.",
+                type: "host",
+                feedback: "Memberi apresiasi di awal, koreksi halus, dan ajakan kolaborasi."
+            },
+            {
+                text: "Pembayaran belum masuk. Akses diputus.",
+                type: "robot",
+                feedback: "Mengancam dan hanya fokus pada prosedur administratif tanpa empati."
+            },
+            {
+                text: "Halo Bapak, tampaknya tagihan bulan ini belum masuk. Apakah ada kendala? Kami siap bantu cek ya.",
+                type: "host",
+                feedback: "Menawarkan dialog emosional dan proaktif memberikan bantuan."
+            },
+            {
+                text: "Jam operasional habis. Hubungi besok.",
+                type: "robot",
+                feedback: "Dingin, tanpa permohonan maaf atas ketidakmampuan melayani saat ini."
+            },
+            {
+                text: "Mohon maaf, saat ini kami sudah tutup. Besok pagi-pagi sekali akan langsung kami tangani ya!",
+                type: "host",
+                feedback: "Meminta maaf atas keterbatasan teknis dan memberi janji layanan yang spesifik."
+            }
+        ];
+
+        // --- 2. AUDIO SYSTEM (WEB AUDIO API) ---
+        // Synth engine murni tanpa aset eksternal
+        const AudioEngine = (function() {
+            let ctx = null;
+            let isMuted = false;
+            let bgmInterval = null;
+            let isPlaying = false;
+
+            // Space adventure chords (Am, F, C, G)
+            const chords = [
+                [220.00, 261.63, 329.63], // Am
+                [174.61, 220.00, 261.63], // F
+                [261.63, 329.63, 392.00], // C
+                [196.00, 246.94, 293.66]  // G
+            ];
+            let chordIndex = 0;
+
+            function init() {
+                if (!ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    ctx = new AudioContext();
+                }
+                if (ctx.state === 'suspended') ctx.resume();
+            }
+
+            function playTone(freq, type, duration, vol, detune=0) {
+                if (!ctx || isMuted) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.detune.value = detune;
+
+                // Envelope
+                gain.gain.setValueAtTime(0, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            }
+
+            // BGM Loop: Arpeggio + Pad
+            function stepBgm() {
+                if(isMuted || !isPlaying) return;
+                const chord = chords[chordIndex];
+                
+                // Pad (Sine)
+                playTone(chord[0] / 2, 'sine', 2.0, 0.1);
+                playTone(chord[1] / 2, 'sine', 2.0, 0.1);
+                
+                // Arp (Triangle)
+                setTimeout(() => playTone(chord[0], 'triangle', 0.3, 0.1), 0);
+                setTimeout(() => playTone(chord[1], 'triangle', 0.3, 0.1), 250);
+                setTimeout(() => playTone(chord[2], 'triangle', 0.3, 0.1), 500);
+                setTimeout(() => playTone(chord[1], 'triangle', 0.3, 0.1), 750);
+
+                chordIndex = (chordIndex + 1) % chords.length;
+            }
+
+            return {
+                init: init,
+                toggleMute: () => {
+                    isMuted = !isMuted;
+                    document.getElementById('btnMute').innerHTML = isMuted ? '<i class="ph ph-speaker-slash text-2xl text-gray-500"></i>' : '<i class="ph ph-speaker-high text-2xl"></i>';
+                },
+                startBgm: () => {
+                    if(isPlaying) return;
+                    init();
+                    isPlaying = true;
+                    stepBgm();
+                    bgmInterval = setInterval(stepBgm, 1000);
+                },
+                stopBgm: () => {
+                    isPlaying = false;
+                    clearInterval(bgmInterval);
+                },
+                sfxCorrect: () => {
+                    init();
+                    playTone(880, 'sine', 0.1, 0.3); // High ping
+                    setTimeout(() => playTone(1108.73, 'sine', 0.3, 0.3), 100);
+                },
+                sfxWrong: () => {
+                    init();
+                    playTone(150, 'sawtooth', 0.3, 0.2); // Low buzz
+                    setTimeout(() => playTone(100, 'sawtooth', 0.4, 0.2), 150);
+                },
+                sfxSwipe: () => {
+                    init();
+                    playTone(400, 'triangle', 0.1, 0.1, -500); // Swoosh
+                }
+            };
+        })();
+
+        // --- 3. GAME STATE & LOGIC ---
+        const GameState = {
+            player: { name: '', nik: '' },
+            score: 0,
+            combo: 0,
+            timeLeft: 60,
+            timerId: null,
+            currentIndex: 0,
+            questions: [],
+            history: [], // { q, answer, correct }
+            
+            shuffleQuestions: function() {
+                // Fisher-Yates shuffle
+                let array = [...quizData];
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                this.questions = array;
+            },
+            
+            reset: function() {
+                this.score = 0;
+                this.combo = 0;
+                this.timeLeft = 60;
+                this.currentIndex = 0;
+                this.history = [];
+                this.shuffleQuestions();
+            }
+        };
+
+        // --- 4. DOM ELEMENTS ---
+        const screens = {
+            login: document.getElementById('screen-login'),
+            briefing: document.getElementById('screen-briefing'),
+            game: document.getElementById('screen-game'),
+            result: document.getElementById('screen-result')
+        };
+
+        const activeCard = document.getElementById('activeCard');
+        const questionText = document.getElementById('questionText');
+        const comboDisplay = document.getElementById('comboDisplay');
+        const hudTime = document.getElementById('hudTime');
+        
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.add('hide'));
+            screens[screenName].classList.remove('hide');
+            screens[screenName].classList.remove('flex'); // reset flex
+            screens[screenName].classList.add('flex'); // Add flex back to shown screen
+        }
+
+        // --- 5. GAME ENGINE ---
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            GameState.player.name = document.getElementById('playerName').value;
+            GameState.player.nik = document.getElementById('playerNik').value;
+            
+            AudioEngine.init(); // Must init on user gesture
+            switchScreen('briefing');
+            document.getElementById('btnMute').classList.remove('hide');
+        });
+
+        document.getElementById('btnStartGame').addEventListener('click', () => {
+            AudioEngine.startBgm();
+            startGame();
+        });
+
+        document.getElementById('btnRestart').addEventListener('click', () => {
+            switchScreen('login');
+            AudioEngine.stopBgm();
+            document.getElementById('loginForm').reset();
+        });
+
+        document.getElementById('btnMute').addEventListener('click', () => {
+            AudioEngine.toggleMute();
+        });
+
+        function startGame() {
+            GameState.reset();
+            switchScreen('game');
+            document.getElementById('hudName').textContent = GameState.player.name;
+            updateHUD();
+            renderCard();
+            
+            // Start Timer
+            GameState.timerId = setInterval(() => {
+                GameState.timeLeft--;
+                updateHUD();
+                
+                if (GameState.timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateHUD() {
+            document.getElementById('hudScore').textContent = `SCORE: ${GameState.score}`;
+            hudTime.textContent = Math.max(0, GameState.timeLeft);
+            
+            // Frenzy visual if time < 10
+            if (GameState.timeLeft <= 10) {
+                hudTime.classList.add('text-red-500', 'animate-pulse');
+            } else {
+                hudTime.classList.remove('text-red-500', 'animate-pulse');
+            }
+
+            const progressPercent = (GameState.currentIndex / GameState.questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            document.getElementById('hudProgressText').textContent = `${GameState.currentIndex}/${GameState.questions.length}`;
+
+            if(GameState.combo > 1) {
+                comboDisplay.textContent = `COMBO x${GameState.combo}!`;
+                comboDisplay.classList.remove('opacity-0');
+            } else {
+                comboDisplay.classList.add('opacity-0');
+            }
+        }
+
+        function renderCard() {
+            if (GameState.currentIndex >= GameState.questions.length) {
+                endGame();
+                return;
+            }
+            
+            // Reset animations
+            activeCard.className = "glass w-full h-full relative rounded-3xl p-6 md:p-10 flex flex-col justify-center items-center text-center transition-transform duration-300 shadow-2xl border border-white/20 z-10";
+            
+            const currentQ = GameState.questions[GameState.currentIndex];
+            questionText.textContent = `"${currentQ.text}"`;
+        }
+
+        function handleAnswer(selectedType) {
+            if (GameState.currentIndex >= GameState.questions.length || GameState.timeLeft <= 0) return;
+
+            const currentQ = GameState.questions[GameState.currentIndex];
+            const isCorrect = selectedType === currentQ.type;
+
+            // Visual Swipe
+            AudioEngine.sfxSwipe();
+            if (selectedType === 'robot') {
+                activeCard.classList.add('animate-swipe-left');
+            } else {
+                activeCard.classList.add('animate-swipe-right');
+            }
+
+            // Logic processing
+            GameState.history.push({
+                question: currentQ.text,
+                answer: selectedType,
+                correct: isCorrect,
+                feedback: currentQ.feedback,
+                correctType: currentQ.type
+            });
+
+            if (isCorrect) {
+                AudioEngine.sfxCorrect();
+                GameState.combo++;
+                const points = 100 * GameState.combo;
+                GameState.score += points;
+                
+                // Screen effect combo
+                if(GameState.combo > 2) {
+                    document.body.style.backgroundColor = '#1A1423';
+                    setTimeout(() => document.body.style.backgroundColor = '#0B0914', 200);
+                }
+
+            } else {
+                AudioEngine.sfxWrong();
+                GameState.combo = 0;
+                // Time Penalty
+                GameState.timeLeft -= 5; 
+                
+                // Shake effect on error
+                document.getElementById('screen-game').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('screen-game').classList.remove('animate-shake'), 500);
+                
+                // Show floating penalty text
+                const penaltyInfo = document.createElement('div');
+                penaltyInfo.textContent = "-5s (Miskomunikasi!)";
+                penaltyInfo.className = "absolute text-red-500 font-bold top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 animate-float";
+                document.body.appendChild(penaltyInfo);
+                setTimeout(() => penaltyInfo.remove(), 1000);
+            }
+
+            GameState.currentIndex++;
+            updateHUD();
+
+            // Render next card after animation
+            setTimeout(() => {
+                if (GameState.currentIndex < GameState.questions.length && GameState.timeLeft > 0) {
+                    renderCard();
+                } else {
+                    endGame();
+                }
+            }, 300); // Wait for swipe animation
+        }
+
+        function endGame() {
+            clearInterval(GameState.timerId);
+            switchScreen('result');
+            generateResultReport();
+        }
+
+        // --- 6. RESULT & FEEDBACK ENGINE ---
+        function generateResultReport() {
+            const total = GameState.history.length;
+            const correctCount = GameState.history.filter(h => h.correct).length;
+            const accuracy = total === 0 ? 0 : Math.round((correctCount / total) * 100);
+
+            document.getElementById('finalScore').textContent = GameState.score;
+            document.getElementById('accuracyRate').textContent = `${accuracy}%`;
+
+            // Titles based on accuracy
+            const titleEl = document.getElementById('resultTitle');
+            const subEl = document.getElementById('resultSubtitle');
+            if (accuracy === 100) {
+                titleEl.textContent = "HOSPITALITY MASTER!";
+                titleEl.className = "font-space text-3xl font-bold text-space-neon mb-2 text-glow";
+                subEl.textContent = "Luar biasa! Filter emosi Anda bekerja sempurna.";
+            } else if (accuracy >= 70) {
+                titleEl.textContent = "GOOD HOST!";
+                titleEl.className = "font-space text-3xl font-bold text-green-400 mb-2";
+                subEl.textContent = "Kerja bagus. Beberapa kata masih kaku, tapi sudah membaik.";
+            } else {
+                titleEl.textContent = "SYSTEM OVERLOAD!";
+                titleEl.className = "font-space text-3xl font-bold text-red-500 mb-2 text-glow-pink";
+                subEl.textContent = "Hati-hati! Gaya komunikasi Anda masih didominasi 'Bahasa Robot'.";
+            }
+
+            // Badges System
+            const badgesList = document.getElementById('badgesList');
+            badgesList.innerHTML = ''; // clear
+            
+            if (total > 0) {
+                // Badge 1: Participant
+                badgesList.innerHTML += `<div class="bg-gray-800 p-2 rounded-lg border border-gray-600 flex flex-col items-center w-24">
+                    <i class="ph-fill ph-user-focus text-3xl text-gray-400"></i>
+                    <span class="text-[10px] mt-1 text-center leading-tight">Operator Pemula</span>
+                </div>`;
+            }
+            if (accuracy >= 50) {
+                badgesList.innerHTML += `<div class="bg-indigo-900/50 p-2 rounded-lg border border-indigo-500 flex flex-col items-center w-24">
+                    <i class="ph-fill ph-shield-check text-3xl text-indigo-400"></i>
+                    <span class="text-[10px] mt-1 text-center leading-tight">Empathy Guard</span>
+                </div>`;
+            }
+            if (accuracy >= 80) {
+                badgesList.innerHTML += `<div class="bg-space-pink/20 p-2 rounded-lg border border-space-pink flex flex-col items-center w-24">
+                    <i class="ph-fill ph-crown text-3xl text-space-pink text-glow-pink"></i>
+                    <span class="text-[10px] mt-1 text-center leading-tight">Hospitality Pro</span>
+                </div>`;
+            }
+
+            // Feedback List Generation
+            const feedbackContainer = document.getElementById('feedbackList');
+            feedbackContainer.innerHTML = '';
+            
+            if (GameState.history.length === 0) {
+                feedbackContainer.innerHTML = '<p class="text-sm text-gray-400 text-center">Tidak ada data untuk di-review. Anda kehabisan waktu!</p>';
+                return;
+            }
+
+            GameState.history.forEach((item, index) => {
+                const isCorrect = item.correct;
+                const icon = isCorrect ? '<i class="ph-fill ph-check-circle text-green-400 text-xl mr-2 mt-1"></i>' : '<i class="ph-fill ph-x-circle text-red-500 text-xl mr-2 mt-1"></i>';
+                const bgClass = isCorrect ? 'bg-green-500/10 border-green-500/30' : 'bg-red-500/10 border-red-500/30';
+                
+                // Menentukan nama kategori
+                const typeName = item.correctType === 'robot' ? '🤖 Robot' : '🧑‍💼 Tuan Rumah';
+                
+                const card = `
+                    <div class="flex items-start p-3 border rounded-xl ${bgClass}">
+                        ${icon}
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">Kasus #${index+1} (Sebenarnya: ${typeName})</p>
+                            <p class="text-sm font-semibold mb-2">"${item.question}"</p>
+                            <div class="bg-gray-900/50 p-2 rounded text-xs text-gray-300">
+                                <strong>Feedback:</strong> ${item.feedback}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                feedbackContainer.innerHTML += card;
+            });
+        }
+
+        // --- 7. INPUT LISTENERS (Buttons & Keyboard & Swipe) ---
+        document.getElementById('btnLeft').addEventListener('click', () => handleAnswer('robot'));
+        document.getElementById('btnRight').addEventListener('click', () => handleAnswer('host'));
+        document.getElementById('btnLeftDesktop').addEventListener('click', () => handleAnswer('robot'));
+        document.getElementById('btnRightDesktop').addEventListener('click', () => handleAnswer('host'));
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (screens.game.classList.contains('hide')) return;
+            if (e.key === 'ArrowLeft') {
+                document.getElementById('btnLeftDesktop').classList.add('bg-gray-800');
+                document.getElementById('btnLeft').classList.add('bg-gray-800');
+                handleAnswer('robot');
+                setTimeout(() => {
+                    document.getElementById('btnLeftDesktop').classList.remove('bg-gray-800');
+                    document.getElementById('btnLeft').classList.remove('bg-gray-800');
+                }, 150);
+            }
+            if (e.key === 'ArrowRight') {
+                document.getElementById('btnRightDesktop').classList.add('bg-space-pink/40');
+                document.getElementById('btnRight').classList.add('bg-space-pink/40');
+                handleAnswer('host');
+                setTimeout(() => {
+                    document.getElementById('btnRightDesktop').classList.remove('bg-space-pink/40');
+                    document.getElementById('btnRight').classList.remove('bg-space-pink/40');
+                }, 150);
+            }
+        });
+
+        // Swipe support (Mobile)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const cardArea = document.getElementById('cardArea');
+        
+        cardArea.addEventListener('touchstart', (e) => {
+            if (screens.game.classList.contains('hide')) return;
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, {passive: true});
+
+        cardArea.addEventListener('touchend', (e) => {
+            if (screens.game.classList.contains('hide')) return;
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            
+            // Prevent vertical swipe scrolling from triggering left/right
+            if (Math.abs(touchEndY - touchStartY) > 50) return; 
+
+            if (touchEndX < touchStartX - 50) {
+                // Swiped Left
+                handleAnswer('robot');
+            }
+            if (touchEndX > touchStartX + 50) {
+                // Swiped Right
+                handleAnswer('host');
+            }
+        }, {passive: true});
+
+    </script>
+</body>
+</html>
