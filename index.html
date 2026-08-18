@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hospitality Express: The Empathy Switch</title>
+    <title>Hospitality Express: Chat Support Agent</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -32,8 +32,7 @@
                         'float': 'float 6s ease-in-out infinite',
                         'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                         'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
-                        'swipe-left': 'swipeLeft 0.4s forwards cubic-bezier(0.2, 0.8, 0.2, 1)',
-                        'swipe-right': 'swipeRight 0.4s forwards cubic-bezier(0.2, 0.8, 0.2, 1)',
+                        'message-pop': 'messagePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
                     },
                     keyframes: {
                         float: {
@@ -46,11 +45,9 @@
                             '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
                             '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
                         },
-                        swipeLeft: {
-                            'to': { transform: 'translateX(-200%) rotate(-25deg)', opacity: '0' }
-                        },
-                        swipeRight: {
-                            'to': { transform: 'translateX(200%) rotate(25deg)', opacity: '0' }
+                        messagePop: {
+                            '0%': { transform: 'scale(0.8) translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'scale(1) translateY(0)', opacity: '1' }
                         }
                     }
                 }
@@ -65,9 +62,7 @@
                 radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.15), transparent 25%);
             color: white;
             overflow-x: hidden;
-            touch-action: pan-y; /* Prevent unwanted zoom, allow vertical scroll */
         }
-        /* Glassmorphism Classes */
         .glass {
             background: rgba(22, 18, 36, 0.6);
             backdrop-filter: blur(12px);
@@ -81,22 +76,17 @@
             border: 1px solid rgba(255,255,255,0.08);
         }
         
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 10px; }
 
-        /* Starry background effect */
         .stars {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
             pointer-events: none;
             background-image: 
                 radial-gradient(1px 1px at 20px 30px, #eee, rgba(0,0,0,0)),
                 radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 50px 160px, #ddd, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 90px 40px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 160px 120px, #ddd, rgba(0,0,0,0));
+                radial-gradient(1px 1px at 50px 160px, #ddd, rgba(0,0,0,0));
             background-repeat: repeat;
             background-size: 200px 200px;
             animation: moveStars 100s linear infinite;
@@ -106,15 +96,21 @@
         .hide { display: none !important; }
         .text-glow { text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
         .text-glow-pink { text-shadow: 0 0 10px rgba(255, 0, 122, 0.5); }
-        
-        /* Ensure touch action on card doesn't scroll page when dragging */
-        #activeCard {
-            touch-action: none; 
-            user-select: none;
-            cursor: grab;
+
+        .chat-customer {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-bottom-left-radius: 4px;
         }
-        #activeCard:active {
-            cursor: grabbing;
+        .chat-agent-host {
+            background: rgba(255, 0, 122, 0.15);
+            border: 1px solid rgba(255, 0, 122, 0.4);
+            border-bottom-right-radius: 4px;
+        }
+        .chat-agent-robot {
+            background: rgba(100, 116, 139, 0.2);
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            border-bottom-right-radius: 4px;
         }
     </style>
 </head>
@@ -122,36 +118,32 @@
 
     <div class="stars"></div>
 
-    <!-- AUDIO TOGGLE -->
     <button id="btnMute" class="fixed top-4 right-4 z-50 glass rounded-full p-3 hover:bg-white/10 transition hide text-space-neon">
         <i class="ph ph-speaker-high text-2xl"></i>
     </button>
 
-    <!-- SCREEN 1: LOGIN / GATEWAY -->
+    <!-- SCREEN 1: LOGIN -->
     <div id="screen-login" class="flex-1 flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto min-h-screen">
         <div class="glass w-full rounded-3xl p-8 transform transition-all animate-float">
-            <div class="text-center mb-6">
-                <i class="ph-duotone ph-planet text-6xl text-space-neon mb-2 inline-block"></i>
+            <div class="text-center mb-8">
+                <i class="ph-duotone ph-chat-teardrop-text text-6xl text-space-neon mb-2 inline-block"></i>
                 <h1 class="font-space text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-space-neon to-space-pink">
-                    HOSPITALITY EXPRESS
+                    LIVE CHAT OPS
                 </h1>
-                <p class="text-sm text-gray-400 mt-2 tracking-widest">THE EMPATHY SWITCH</p>
-                <p class="text-sm text-gray-300 mt-4 px-2 leading-relaxed">
-                    Program Internalization IP1: Service Excellence. Latih insting hospitality Anda untuk mengubah pelayanan standar menjadi pengalaman yang luar biasa.
-                </p>
+                <p class="text-sm text-gray-400 mt-2 tracking-widest">HOSPITALITY EXPRESS</p>
             </div>
 
             <form id="loginForm" class="space-y-5">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Nama Operator</label>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Nama Lengkap</label>
                     <input type="text" id="playerName" required class="w-full bg-space-800/50 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-space-neon focus:ring-1 focus:ring-space-neon transition" placeholder="Masukkan Nama Anda...">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Departemen</label>
-                    <input type="text" id="playerDept" required class="w-full bg-space-800/50 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-space-neon focus:ring-1 focus:ring-space-neon transition" placeholder="Contoh: Operasional...">
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">NIK (Nomor Induk Karyawan)</label>
+                    <input type="text" id="playerNik" required pattern="[0-9]+" class="w-full bg-space-800/50 border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-space-neon focus:ring-1 focus:ring-space-neon transition" placeholder="Masukkan NIK (Angka)...">
                 </div>
                 <button type="submit" class="w-full mt-6 bg-gradient-to-r from-space-neon to-blue-500 hover:to-blue-400 text-space-900 font-bold py-4 rounded-xl transition transform hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(0,240,255,0.4)]">
-                    ENTER SYSTEM <i class="ph ph-arrow-right ml-2"></i>
+                    LOGIN SYSTEM <i class="ph ph-sign-in ml-2"></i>
                 </button>
             </form>
         </div>
@@ -160,158 +152,128 @@
     <!-- SCREEN 2: MISSION BRIEFING -->
     <div id="screen-briefing" class="flex-1 flex-col items-center justify-center p-6 w-full max-w-lg mx-auto min-h-screen hide">
         <div class="glass w-full rounded-3xl p-6 md:p-8">
-            <h2 class="font-space text-2xl font-bold text-space-neon mb-6 text-glow text-center">
-                <i class="ph-fill ph-file-text mr-2"></i> MISSION BRIEFING
+            <h2 class="font-space text-2xl font-bold text-space-pink mb-4 text-glow-pink">
+                <i class="ph-fill ph-warning-circle mr-2"></i> TIKET MASUK!
             </h2>
             
-            <!-- SECTION MISI -->
-            <div class="bg-gray-800/50 border border-gray-600 rounded-xl p-5 mb-5 shadow-inner">
-                <h3 class="font-bold text-space-neon mb-3 uppercase tracking-widest text-sm flex items-center">
-                    <i class="ph-fill ph-target text-lg mr-2"></i> MISI ANDA
-                </h3>
+            <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
+                <p class="text-sm font-semibold text-red-400 mb-1">KONDISI DARURAT:</p>
                 <p class="text-sm text-gray-300 leading-relaxed">
-                    Di hadapan Anda ada <span class="font-bold text-white">10 skenario krisis kantor</span>. Tentukan mana tindakan yang merupakan <strong>SOP</strong> dan mana tindakan yang merupakan <strong>Extra Mile</strong>.
+                    Sistem dipenuhi komplain pelanggan. Anda harus membalas chat dengan memilih 1 dari 3 opsi balasan yang tersedia di layar!
                 </p>
             </div>
 
-            <!-- SECTION CARA BERMAIN -->
-            <div class="bg-space-pink/10 border border-space-pink/30 rounded-xl p-5 mb-6">
-                <h3 class="font-bold text-space-pink mb-3 uppercase tracking-widest text-sm flex items-center">
-                    <i class="ph-fill ph-game-controller text-lg mr-2"></i> CARA BERMAIN
-                </h3>
-                <p class="text-sm text-gray-300 leading-relaxed mb-4">
-                    <strong>Tarik (Drag)</strong> kartu Solusi ke keranjang yang tepat sebelum waktu 60 detik habis.
-                </p>
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="glass-panel p-3 rounded-lg text-center border-gray-500">
-                        <i class="ph-bold ph-arrow-left text-xl text-gray-400 mb-1"></i><br>
-                        <span class="text-xs block text-gray-400">Kiri</span>
-                        <span class="font-bold text-gray-300 text-sm">SOP</span>
-                    </div>
-                    <div class="glass-panel p-3 rounded-lg text-center border-space-pink/50">
-                        <i class="ph-bold ph-arrow-right text-xl text-space-pink mb-1"></i><br>
-                        <span class="text-xs block text-space-pink/70">Kanan</span>
-                        <span class="font-bold text-space-pink text-sm">EXTRA MILE</span>
-                    </div>
-                </div>
+            <div class="space-y-4 text-sm text-gray-200">
+                <p><strong>Perhatikan panjang jawaban!</strong> Semua opsi sengaja dibuat <strong>sama panjang</strong>. Anda harus benar-benar membaca isinya:</p>
+                <ul class="list-none space-y-2 pl-2">
+                    <li class="flex items-start"><i class="ph-fill ph-robot text-gray-400 mr-2 mt-1 text-lg"></i> <span><strong>Robot (Salah):</strong> Kaku, menyalahkan pelanggan, murni transaksional/SOP.</span></li>
+                    <li class="flex items-start"><i class="ph-fill ph-heart text-space-pink mr-2 mt-1 text-lg"></i> <span><strong>Tuan Rumah (Benar):</strong> Hangat, empatik, kolaboratif, dan proaktif.</span></li>
+                </ul>
+                
+                <hr class="border-gray-700 my-4">
+                
+                <h3 class="font-bold text-space-neon">ðŸŽ® SISTEM SKOR & WAKTU:</h3>
+                <p>Waktu Anda <span class="text-yellow-400 font-bold">60 DETIK</span>.</p>
+                <ul class="list-disc pl-5 text-gray-400 space-y-1">
+                    <li>Jawaban <strong>Benar</strong>: Poin meningkat dengan sistem COMBO!</li>
+                    <li>Jawaban <strong>Salah</strong>: Waktu dipotong -5 Detik & Combo Hangus!</li>
+                </ul>
             </div>
 
-            <button id="btnStartGame" class="w-full bg-gradient-to-r from-space-pink to-purple-600 hover:to-purple-500 text-white font-bold py-4 rounded-xl transition transform hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(255,0,122,0.4)]">
-                I'M READY! MULAI
+            <button id="btnStartGame" class="w-full mt-8 bg-gradient-to-r from-space-pink to-purple-600 hover:to-purple-500 text-white font-bold py-4 rounded-xl transition transform hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(255,0,122,0.4)]">
+                I'M READY! ONLINE NOW
             </button>
         </div>
     </div>
 
-    <!-- SCREEN 3: GAME CORE -->
-    <div id="screen-game" class="flex-1 flex-col p-4 w-full max-w-5xl mx-auto min-h-screen hide justify-between">
+    <!-- SCREEN 3: GAME CORE (CHAT INTERFACE) -->
+    <div id="screen-game" class="flex-1 flex-col p-3 md:p-4 w-full max-w-3xl mx-auto h-screen hide flex">
+        
         <!-- Top HUD -->
-        <div class="glass rounded-2xl p-4 mb-2">
+        <div class="glass rounded-2xl p-3 md:p-4 mb-4 flex-shrink-0 border-b border-space-neon/30">
             <div class="flex justify-between items-center mb-2">
-                <div>
-                    <p id="hudName" class="text-xs text-gray-400 font-space uppercase">OPERATOR</p>
-                    <p id="hudScore" class="text-xl font-bold text-space-neon">SCORE: 0</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-space-800 flex items-center justify-center border border-space-neon hidden md:flex">
+                        <i class="ph-fill ph-headset text-space-neon text-xl"></i>
+                    </div>
+                    <div>
+                        <p id="hudName" class="text-xs text-gray-400 font-space font-bold uppercase">AGENT</p>
+                        <p id="hudScore" class="text-lg font-bold text-space-pink">SCORE: 0</p>
+                    </div>
                 </div>
                 <div class="text-right">
-                    <div id="comboDisplay" class="text-sm font-bold text-space-pink mb-1 opacity-0 transition-opacity">COMBO x2!</div>
-                    <div class="flex items-center justify-end text-yellow-400 font-space font-bold text-xl">
+                    <div id="comboDisplay" class="text-xs font-bold text-space-pink mb-1 opacity-0 transition-opacity">COMBO x2!</div>
+                    <div class="flex items-center justify-end text-yellow-400 font-space font-bold text-2xl">
                         <i class="ph-fill ph-timer mr-1"></i> <span id="hudTime">60</span>s
                     </div>
                 </div>
             </div>
-            <!-- Progress Gamification -->
-            <div class="w-full bg-gray-800 rounded-full h-2.5 mb-1 mt-2">
-                <div id="progressBar" class="bg-gradient-to-r from-space-neon to-space-pink h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            <!-- Progress -->
+            <div class="w-full bg-gray-800 rounded-full h-1.5 mt-2">
+                <div id="progressBar" class="bg-gradient-to-r from-space-neon to-space-pink h-1.5 rounded-full" style="width: 0%"></div>
             </div>
-            <p class="text-[10px] text-right text-gray-500 mt-1">Skenario Diperiksa: <span id="hudProgressText">0/10</span></p>
         </div>
 
-        <p class="text-center text-xs text-gray-300 mb-2 mt-2 animate-pulse">
-            <i class="ph ph-hand-swipe-left"></i> Tarik / Geser Kartu Ke Keranjang yang Tepat <i class="ph ph-hand-swipe-right"></i>
-        </p>
-
-        <!-- Play Area: Kiri (Keranjang Robot) - Tengah (Kartu) - Kanan (Keranjang Host) -->
-        <div class="flex-1 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 my-2 w-full relative">
-            
-            <!-- KERANJANG KIRI (Desktop) -->
-            <div id="dropLeft" class="hidden md:flex w-56 glass-panel border-gray-500 border-dashed border-2 p-6 rounded-3xl flex-col items-center justify-center transition-colors h-72 z-0 opacity-50">
-                <div class="bg-gray-700 text-white rounded-full p-4 mb-4">
-                    <i class="ph-fill ph-clipboard-text text-4xl"></i>
-                </div>
-                <span class="font-bold text-gray-300 text-xl">SOP</span>
-                <span class="text-sm text-gray-500 mt-1 text-center">(Sesuai Prosedur)</span>
-            </div>
-
-            <!-- CARD AREA -->
-            <div class="flex-1 flex items-center justify-center w-full max-w-2xl relative perspective-1000 min-h-[300px] md:min-h-[350px] z-20">
-                <div id="activeCard" class="glass w-full h-full absolute rounded-3xl p-6 md:p-10 flex flex-col justify-center items-center text-center shadow-[0_15px_35px_rgba(0,0,0,0.5)] border border-white/20 transition-transform">
-                    <i class="ph-duotone ph-chat-centered-text text-4xl md:text-5xl text-gray-400 mb-4 md:mb-6 opacity-50"></i>
-                    <p id="questionText" class="text-lg md:text-2xl font-semibold leading-relaxed pointer-events-none">
-                        "Loading data..."
-                    </p>
-                    <div class="absolute bottom-4 left-0 right-0 flex justify-between px-8 opacity-30 pointer-events-none md:hidden">
-                        <i class="ph-bold ph-arrow-left text-2xl"></i>
-                        <i class="ph-bold ph-arrow-right text-2xl"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- KERANJANG KANAN (Desktop) -->
-            <div id="dropRight" class="hidden md:flex w-56 glass-panel border-space-pink border-dashed border-2 p-6 rounded-3xl flex-col items-center justify-center transition-colors h-72 z-0 opacity-50">
-                <div class="bg-space-pink text-white rounded-full p-4 mb-4">
-                    <i class="ph-fill ph-heart text-4xl"></i>
-                </div>
-                <span class="font-bold text-space-pink text-xl text-center">EXTRA MILE</span>
-                <span class="text-sm text-gray-400 mt-1 text-center">(Hospitality)</span>
-            </div>
-
+        <!-- Chat History Area -->
+        <div id="chatHistory" class="flex-1 overflow-y-auto mb-4 pr-2 flex flex-col gap-4 scroll-smooth pb-4">
+            <!-- Messages akan masuk ke sini -->
         </div>
 
-        <!-- Fallback Buttons (Mobile) -->
-        <div class="flex md:hidden gap-4 mt-auto mb-2 w-full max-w-md mx-auto z-10 pt-4">
-            <button id="btnLeft" class="flex-1 glass-panel border-gray-500 p-3 rounded-2xl flex flex-col items-center justify-center active:scale-95 transition-transform">
-                <span class="text-xs text-gray-400 mb-1">Keranjang Kiri</span>
-                <span class="font-bold text-gray-300 text-sm"><i class="ph-bold ph-caret-double-left"></i> SOP</span>
-            </button>
-            
-            <button id="btnRight" class="flex-1 glass-panel border-space-pink p-3 rounded-2xl flex flex-col items-center justify-center active:scale-95 transition-transform">
-                <span class="text-xs text-space-pink/70 mb-1">Keranjang Kanan</span>
-                <span class="font-bold text-space-pink text-sm">EXTRA MILE <i class="ph-bold ph-caret-double-right"></i></span>
-            </button>
+        <!-- Controls Area (3 Reply Options) -->
+        <div class="flex-shrink-0 pb-2">
+            <p class="text-xs text-gray-400 mb-2 font-space uppercase"><i class="ph-fill ph-keyboard"></i> Pilih Balasan (Semua sama panjang):</p>
+            <div class="flex flex-col gap-2">
+                <button id="btnOption1" class="w-full text-left p-3 rounded-xl glass-panel border-gray-600 hover:border-space-neon hover:bg-space-800/80 transition-all active:scale-[0.98]">
+                    <p class="text-sm md:text-base text-gray-200" id="textOption1">Loading...</p>
+                </button>
+                <button id="btnOption2" class="w-full text-left p-3 rounded-xl glass-panel border-gray-600 hover:border-space-neon hover:bg-space-800/80 transition-all active:scale-[0.98]">
+                    <p class="text-sm md:text-base text-gray-200" id="textOption2">Loading...</p>
+                </button>
+                <button id="btnOption3" class="w-full text-left p-3 rounded-xl glass-panel border-gray-600 hover:border-space-neon hover:bg-space-800/80 transition-all active:scale-[0.98]">
+                    <p class="text-sm md:text-base text-gray-200" id="textOption3">Loading...</p>
+                </button>
+            </div>
         </div>
-        <p class="text-center text-xs text-gray-500 mt-2 hidden md:block">Anda juga dapat menarik kartu menggunakan Mouse, atau menekan Panah Kiri/Kanan di Keyboard.</p>
     </div>
 
     <!-- SCREEN 4: POST-ACTION DEBRIEF -->
     <div id="screen-result" class="flex-1 flex-col p-4 w-full max-w-lg mx-auto min-h-screen hide pb-20">
         <div class="text-center mt-6 mb-6">
-            <h2 class="font-space text-3xl font-bold text-white mb-2" id="resultTitle">MISSION ACCOMPLISHED!</h2>
-            <p class="text-gray-400 text-sm" id="resultSubtitle">Mari kita lihat hasil filter komunikasi Anda.</p>
+            <h2 class="font-space text-3xl font-bold text-white mb-2" id="resultTitle">SHIFT ENDED!</h2>
+            <p class="text-gray-400 text-sm" id="resultSubtitle">Mari kita lihat statistik performa Anda.</p>
         </div>
 
-        <!-- Score & Accuracy -->
+        <!-- Identitas Agent -->
+        <div class="glass rounded-2xl p-4 mb-6 flex justify-between items-center bg-space-800/50">
+            <div>
+                <p class="text-xs text-gray-500 uppercase">Nama Agent</p>
+                <p class="text-lg font-bold text-white" id="resultName">Nama</p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-gray-500 uppercase">NIK</p>
+                <p class="text-lg font-bold text-space-neon font-space" id="resultNik">12345</p>
+            </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="glass rounded-2xl p-4 text-center border-t-4 border-space-neon shadow-lg">
+            <div class="glass rounded-2xl p-4 text-center border-t-4 border-space-neon">
                 <p class="text-xs text-gray-400 uppercase">Final Score</p>
                 <p class="text-3xl font-bold text-space-neon font-space" id="finalScore">0</p>
             </div>
-            <div class="glass rounded-2xl p-4 text-center border-t-4 border-space-pink shadow-lg">
-                <p class="text-xs text-gray-400 uppercase">Accuracy Rate</p>
+            <div class="glass rounded-2xl p-4 text-center border-t-4 border-space-pink">
+                <p class="text-xs text-gray-400 uppercase">Satisfaction</p>
                 <p class="text-3xl font-bold text-space-pink font-space" id="accuracyRate">0%</p>
             </div>
         </div>
 
-        <!-- Badges Area -->
         <div class="glass rounded-2xl p-4 mb-6 text-center" id="badgeContainer">
-            <p class="text-xs font-bold text-yellow-400 mb-3"><i class="ph-fill ph-medal"></i> LENCANA DIPEROLEH</p>
-            <div class="flex justify-center gap-3" id="badgesList">
-                <!-- Badges injected here -->
-            </div>
+            <p class="text-xs font-bold text-yellow-400 mb-3"><i class="ph-fill ph-medal"></i> LENCANA AGENT</p>
+            <div class="flex justify-center gap-3" id="badgesList"></div>
         </div>
 
-        <!-- Performance Review (Feedback) -->
         <div class="glass rounded-2xl p-5 mb-8">
             <h3 class="font-bold text-lg mb-4 flex items-center border-b border-gray-700 pb-2">
-                <i class="ph-duotone ph-clipboard-text mr-2 text-space-neon"></i> HASIL EVALUASI
+                <i class="ph-duotone ph-clipboard-text mr-2 text-space-neon"></i> TRANSKRIP REVIEW
             </h3>
             <div id="feedbackList" class="space-y-4 overflow-y-auto pr-2" style="max-height: 50vh;">
                 <!-- Feedbacks injected here -->
@@ -319,63 +281,55 @@
         </div>
 
         <button id="btnRestart" class="w-full bg-gradient-to-r from-gray-700 to-gray-600 hover:to-gray-500 text-white font-bold py-4 rounded-xl transition shadow-lg flex justify-center items-center">
-            <i class="ph-bold ph-arrow-counterclockwise mr-2"></i> KEMBALI KE MENU UTAMA
+            <i class="ph-bold ph-power mr-2"></i> KEMBALI KE LOGIN
         </button>
     </div>
 
     <!-- MAIN SCRIPT -->
     <script>
-        // --- 1. DATA & MATERI PEMBELAJARAN (SOP vs Extra Mile) ---
+        // --- 1. DATA CHAT PEMBELAJARAN (Panjang Karakter Dibuat Seragam ~120 chars) ---
         const quizData = [
             {
-                text: "Klien meminta revisi laporan dipercepat. Anda menolak dengan sopan dan mengingatkan bahwa sesuai kesepakatan, laporan baru akan dikirimkan besok.",
-                type: "robot", // SOP
-                feedback: "SOP Standar. Anda mengomunikasikan batasan dengan jelas sesuai SLA/kesepakatan."
+                customer: "Halo admin, saya kesulitan upload dokumen nih dari tadi error terus.",
+                bad1: "Sistem kami memang sedang gangguan saat ini. Silakan Anda coba kembali beberapa jam kemudian atau hubungi kami besok.",
+                bad2: "Halo, dokumen gagal diunggah karena server sibuk. Mohon tunggu perbaikan selesai untuk melanjutkan proses unggahan Anda.",
+                host: "Maaf atas kendala ini Kak. Mari saya bantu proses manual lewat email saja ya agar kakak tidak perlu repot mencoba lagi.",
+                feedback: "Alih-alih menyuruh pelanggan menunggu sistem (Robot), Tuan Rumah menawarkan permohonan maaf dan solusi alternatif proaktif."
             },
             {
-                text: "Klien meminta revisi laporan dipercepat. Anda mengirimkan ringkasan data awal hari ini agar klien bisa mempelajarinya, sambil menjanjikan laporan lengkap besok.",
-                type: "host", // Extra Mile
-                feedback: "Extra Mile! Anda memberikan win-win solution yang membantu kebutuhan mendesak klien tanpa mengorbankan kualitas laporan akhir."
+                customer: "Permisi, berapa lama lagi ya kira-kira pesanan saya jadi?",
+                bad1: "Sesuai nomor urut pada tiket antrean, masih ada 5 pesanan di depan Anda. Silakan menunggu sampai nomor Anda dipanggil.",
+                bad2: "Pesanan Anda belum diproses karena masih terdapat 5 antrean lainnya. Harap bersabar menunggu giliran Anda dikerjakan.",
+                host: "Saat ini masih ada 5 antrean, Kak. Silakan duduk santai dulu, nanti begitu siap pasti akan langsung kami panggil ya.",
+                feedback: "Tuan Rumah menambahkan sentuhan personal dan mempersilakan pelanggan untuk bersantai sambil menunggu, bukan murni data."
             },
             {
-                text: "Proyektor di ruang meeting rusak. Anda melaporkan kerusakan ke tim IT dan meminta peserta meeting untuk menunggu perbaikan.",
-                type: "robot",
-                feedback: "SOP Kaku. Sesuai prosedur melapor ke IT, namun membiarkan peserta meeting dalam ketidakpastian dan waktu terbuang."
+                customer: "Mas, ini aplikasinya kok lemot banget ya di HP saya?",
+                bad1: "Aplikasi lambat biasanya karena jaringan Anda buruk. Silakan periksa koneksi internet atau restart paksa aplikasi Anda.",
+                bad2: "Kendala tersebut bukan dari sistem kami. Pastikan memori HP Anda cukup dan sinyal internet Anda stabil saat digunakan.",
+                host: "Wah, maaf ya Kak bikin kurang nyaman. Boleh cek koneksinya? Kalau masih lemot, kita coba perbaiki aplikasinya bareng.",
+                feedback: "Robot terkesan menyalahkan pengguna/perangkatnya. Tuan Rumah menunjukkan empati dan menawarkan pendampingan kolaboratif."
             },
             {
-                text: "Proyektor di ruang meeting rusak. Anda menghubungi IT, lalu berinisiatif membagikan materi presentasi PDF ke grup agar meeting tetap bisa berjalan.",
-                type: "host",
-                feedback: "Extra Mile! Anda mengambil ownership untuk memastikan operasional/meeting tetap berjalan meskipun ada kendala fasilitas."
+                customer: "Tolong dicek, tagihan bulan ini kok dobel?!",
+                bad1: "Jika tagihan ganda, silakan kirimkan bukti transfer dan nomor invoice agar sistem kami dapat melakukan proses validasi.",
+                bad2: "Tagihan dobel harus dilaporkan secara resmi dengan melampirkan bukti mutasi rekening supaya dana bisa dikembalikan full.",
+                host: "Astaga, maaf sekali atas hal ini, Kak. Boleh bantu kirimkan bukti bayarnya agar tim kami bisa segera memproses refund?",
+                feedback: "Robot merespons kepanikan dengan kaku dan birokratis. Tuan Rumah menunjukkan keterkejutan empatik dan kejelasan solusi."
             },
             {
-                text: "Pelanggan mengeluhkan melalui media sosial bahwa produk yang diterima kurang fresh. Anda meminta maaf, meminta detail transaksi, memverifikasi, lalu mengganti produk sesuai prosedur.",
-                type: "robot",
-                feedback: "SOP Dasar. Langkah penyelesaian sudah benar, namun penyelesaian terasa kaku dan administratif."
+                customer: "Besok tokonya buka jam berapa ya?",
+                bad1: "Jam operasional toko kami adalah mulai pukul 08.00 WIB hingga pukul 20.00 WIB setiap harinya, tidak termasuk hari libur.",
+                bad2: "Informasi jam buka dan tutup toko bisa Anda temukan di profil kami. Kami beroperasi dari jam 8 pagi sampai jam 8 malam.",
+                host: "Kami siap melayani dari jam 8 pagi sampai 8 malam ya, Kak. Ditunggu kedatangannya besok, semoga harinya menyenangkan!",
+                feedback: "Menjawab dengan sapaan hangat layaknya menyambut tamu, bukan sekadar melemparkan data jam operasional administratif."
             },
             {
-                text: "Pelanggan mengeluh di media sosial produk kurang fresh. Anda menghubungi secara proaktif, memastikan produk pengganti diterima dengan baik, dan menanyakan kembali kepuasannya.",
-                type: "host",
-                feedback: "Extra Mile! Menindaklanjuti (follow up) setelah masalah selesai adalah kunci untuk mengubah complain menjadi loyalty."
-            },
-            {
-                text: "Jadwal meeting terpaksa mundur 1 jam karena kendala teknis. Anda mengirimkan email notifikasi massal ke semua peserta tentang perubahan jadwal.",
-                type: "robot",
-                feedback: "SOP Dasar. Cukup memberikan informasi yang benar, tetapi tidak memperhatikan peserta yang mungkin sedang di jalan."
-            },
-            {
-                text: "Jadwal meeting mundur 1 jam. Anda menelepon peserta kunci secara personal, meminta maaf, dan menyediakan ruang tunggu yang nyaman bagi yang terlanjur datang.",
-                type: "host",
-                feedback: "Extra Mile! Tindakan nyata yang menunjukkan kepedulian melebihi sekadar memberi pengumuman."
-            },
-            {
-                text: "Sistem aplikasi internal sedang error. Anda memasang pengumuman 'Sistem Sedang Maintenance' di grup WhatsApp dan meminta semua divisi menunggu.",
-                type: "robot",
-                feedback: "SOP Kaku. Memberikan informasi, namun tidak menawarkan solusi bagi divisi yang pekerjaannya terhambat."
-            },
-            {
-                text: "Sistem aplikasi internal error. Anda menginformasikannya, namun proaktif menyediakan form excel sementara agar tim lapangan tetap bisa mencatat data tanpa harus menunggu sistem normal.",
-                type: "host",
-                feedback: "Extra Mile! Memberikan alternatif solusi agar operasional rekan kerja (internal customer) tidak lumpuh."
+                customer: "Layanan ini mengecewakan, saya mau berhenti langganan!",
+                bad1: "Sesuai prosedur, akses akan diputus jika Bapak memilih berhenti. Pastikan tidak ada tagihan tertunggak di sistem kami.",
+                bad2: "Permintaan berhenti berlangganan Anda telah diterima. Proses ini membutuhkan waktu maksimal dua kali dua puluh empat jam.",
+                host: "Halo Bapak, saya paham kekecewaannya. Apa ada kendala khusus? Kami sangat siap mendengarkan dan mencarikan solusinya.",
+                feedback: "Menghadapi pelanggan marah dengan empati dan berusaha menahan pelanggan (Tuan Rumah), bukan langsung memutus (Robot)."
             }
         ];
 
@@ -385,12 +339,7 @@
             let isMuted = false;
             let bgmInterval = null;
             let isPlaying = false;
-            const chords = [
-                [220.00, 261.63, 329.63],
-                [174.61, 220.00, 261.63],
-                [261.63, 329.63, 392.00],
-                [196.00, 246.94, 293.66]
-            ];
+            const chords = [ [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [261.63, 329.63, 392.00], [196.00, 246.94, 293.66] ];
             let chordIndex = 0;
 
             function init() {
@@ -420,12 +369,10 @@
             function stepBgm() {
                 if(isMuted || !isPlaying) return;
                 const chord = chords[chordIndex];
-                playTone(chord[0] / 2, 'sine', 2.0, 0.08);
-                playTone(chord[1] / 2, 'sine', 2.0, 0.08);
-                setTimeout(() => playTone(chord[0], 'triangle', 0.3, 0.08), 0);
-                setTimeout(() => playTone(chord[1], 'triangle', 0.3, 0.08), 250);
-                setTimeout(() => playTone(chord[2], 'triangle', 0.3, 0.08), 500);
-                setTimeout(() => playTone(chord[1], 'triangle', 0.3, 0.08), 750);
+                playTone(chord[0] / 2, 'sine', 2.0, 0.05);
+                setTimeout(() => playTone(chord[0], 'triangle', 0.3, 0.05), 0);
+                setTimeout(() => playTone(chord[1], 'triangle', 0.3, 0.05), 250);
+                setTimeout(() => playTone(chord[2], 'triangle', 0.3, 0.05), 500);
                 chordIndex = (chordIndex + 1) % chords.length;
             }
 
@@ -437,42 +384,35 @@
                 },
                 startBgm: () => {
                     if(isPlaying) return;
-                    init();
-                    isPlaying = true;
-                    stepBgm();
+                    init(); isPlaying = true; stepBgm();
                     bgmInterval = setInterval(stepBgm, 1000);
                 },
-                stopBgm: () => {
-                    isPlaying = false;
-                    clearInterval(bgmInterval);
-                },
+                stopBgm: () => { isPlaying = false; clearInterval(bgmInterval); },
                 sfxCorrect: () => {
-                    init();
-                    playTone(880, 'sine', 0.1, 0.3);
+                    init(); playTone(880, 'sine', 0.1, 0.3);
                     setTimeout(() => playTone(1108.73, 'sine', 0.3, 0.3), 100);
                 },
                 sfxWrong: () => {
-                    init();
-                    playTone(150, 'sawtooth', 0.3, 0.2);
+                    init(); playTone(150, 'sawtooth', 0.3, 0.2);
                     setTimeout(() => playTone(100, 'sawtooth', 0.4, 0.2), 150);
                 },
-                sfxSwipe: () => {
-                    init();
-                    playTone(400, 'triangle', 0.1, 0.1, -500);
+                sfxChat: () => {
+                    init(); playTone(600, 'sine', 0.1, 0.1);
                 }
             };
         })();
 
-        // --- 3. GAME STATE ---
+        // --- 3. GAME STATE & LOGIC ---
         const GameState = {
-            player: { name: '', dept: '' },
+            player: { name: '', nik: '' },
             score: 0,
             combo: 0,
             timeLeft: 60,
             timerId: null,
             currentIndex: 0,
             questions: [],
-            history: [], 
+            history: [],
+            currentOptions: [],
             
             shuffleQuestions: function() {
                 let array = [...quizData];
@@ -482,39 +422,39 @@
                 }
                 this.questions = array;
             },
-            
             reset: function() {
-                this.score = 0;
-                this.combo = 0;
-                this.timeLeft = 60;
-                this.currentIndex = 0;
-                this.history = [];
+                this.score = 0; this.combo = 0; this.timeLeft = 60;
+                this.currentIndex = 0; this.history = [];
                 this.shuffleQuestions();
+                document.getElementById('chatHistory').innerHTML = '';
             }
         };
 
-        // --- 4. DOM ELEMENTS & NAVIGATION ---
+        // --- 4. DOM ELEMENTS ---
         const screens = {
             login: document.getElementById('screen-login'),
             briefing: document.getElementById('screen-briefing'),
             game: document.getElementById('screen-game'),
             result: document.getElementById('screen-result')
         };
-        const activeCard = document.getElementById('activeCard');
-        const questionText = document.getElementById('questionText');
+        const chatHistory = document.getElementById('chatHistory');
+        const btnOption1 = document.getElementById('btnOption1');
+        const btnOption2 = document.getElementById('btnOption2');
+        const btnOption3 = document.getElementById('btnOption3');
+        const textOption1 = document.getElementById('textOption1');
+        const textOption2 = document.getElementById('textOption2');
+        const textOption3 = document.getElementById('textOption3');
         
         function switchScreen(screenName) {
             Object.values(screens).forEach(s => s.classList.add('hide'));
             screens[screenName].classList.remove('hide');
-            screens[screenName].classList.remove('flex');
-            screens[screenName].classList.add('flex');
         }
 
-        // --- 5. CORE LOGIC ---
+        // --- 5. GAME ENGINE ---
         document.getElementById('loginForm').addEventListener('submit', (e) => {
             e.preventDefault();
             GameState.player.name = document.getElementById('playerName').value;
-            GameState.player.dept = document.getElementById('playerDept').value;
+            GameState.player.nik = document.getElementById('playerNik').value;
             AudioEngine.init();
             switchScreen('briefing');
             document.getElementById('btnMute').classList.remove('hide');
@@ -536,9 +476,10 @@
         function startGame() {
             GameState.reset();
             switchScreen('game');
-            document.getElementById('hudName').textContent = GameState.player.name;
+            // Menampilkan Nama dan NIK di HUD
+            document.getElementById('hudName').textContent = `${GameState.player.name} (${GameState.player.nik})`;
             updateHUD();
-            renderCard();
+            renderNextChat();
             
             GameState.timerId = setInterval(() => {
                 GameState.timeLeft--;
@@ -552,15 +493,11 @@
             const hudTime = document.getElementById('hudTime');
             hudTime.textContent = Math.max(0, GameState.timeLeft);
             
-            if (GameState.timeLeft <= 10) {
-                hudTime.classList.add('text-red-500', 'animate-pulse');
-            } else {
-                hudTime.classList.remove('text-red-500', 'animate-pulse');
-            }
+            if (GameState.timeLeft <= 10) hudTime.classList.add('text-red-500', 'animate-pulse');
+            else hudTime.classList.remove('text-red-500', 'animate-pulse');
 
             const progressPercent = (GameState.currentIndex / GameState.questions.length) * 100;
             document.getElementById('progressBar').style.width = `${progressPercent}%`;
-            document.getElementById('hudProgressText').textContent = `${GameState.currentIndex}/${GameState.questions.length}`;
 
             const comboDisplay = document.getElementById('comboDisplay');
             if(GameState.combo > 1) {
@@ -571,75 +508,109 @@
             }
         }
 
-        function renderCard() {
+        function appendMessage(text, sender, type = 'normal') {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex w-full animate-message-pop ${sender === 'customer' ? 'justify-start' : 'justify-end'}`;
+            
+            const bubble = document.createElement('div');
+            let baseClasses = "max-w-[85%] p-3 text-sm rounded-2xl ";
+            
+            if (sender === 'customer') {
+                baseClasses += "chat-customer text-gray-200";
+            } else {
+                if (type === 'host') baseClasses += "chat-agent-host text-white";
+                else baseClasses += "chat-agent-robot text-gray-300";
+            }
+            
+            bubble.className = baseClasses;
+            
+            let iconHtml = sender === 'customer' 
+                ? '<p class="text-[10px] text-gray-400 mb-1 font-bold">PELANGGAN</p>'
+                : `<p class="text-[10px] text-space-pink mb-1 font-bold text-right">ANDA ${type === 'host' ? '<i class="ph-fill ph-check-circle text-green-400"></i>' : '<i class="ph-fill ph-x-circle text-red-400"></i>'}</p>`;
+
+            bubble.innerHTML = `${iconHtml}<p class="leading-relaxed">${text}</p>`;
+            wrapper.appendChild(bubble);
+            chatHistory.appendChild(wrapper);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            AudioEngine.sfxChat();
+        }
+
+        function renderNextChat() {
             if (GameState.currentIndex >= GameState.questions.length) {
                 endGame();
                 return;
             }
             
-            activeCard.style.transition = 'none';
-            activeCard.style.transform = 'translateX(0) rotate(0deg)';
-            activeCard.classList.remove('animate-swipe-left', 'animate-swipe-right');
-            activeCard.style.opacity = '1';
-            
+            btnOption1.disabled = true; btnOption2.disabled = true; btnOption3.disabled = true;
+            btnOption1.classList.add('opacity-50'); btnOption2.classList.add('opacity-50'); btnOption3.classList.add('opacity-50');
+            textOption1.textContent = "..."; textOption2.textContent = "..."; textOption3.textContent = "...";
+
             const currentQ = GameState.questions[GameState.currentIndex];
-            questionText.textContent = `"${currentQ.text}"`;
+            
+            setTimeout(() => {
+                appendMessage(currentQ.customer, 'customer');
+                
+                // Randomize 3 options
+                GameState.currentOptions = [
+                    { text: currentQ.bad1, type: 'robot' },
+                    { text: currentQ.bad2, type: 'robot' },
+                    { text: currentQ.host, type: 'host' }
+                ].sort(() => Math.random() - 0.5);
+
+                setTimeout(() => {
+                    textOption1.textContent = GameState.currentOptions[0].text;
+                    textOption2.textContent = GameState.currentOptions[1].text;
+                    textOption3.textContent = GameState.currentOptions[2].text;
+                    btnOption1.disabled = false; btnOption2.disabled = false; btnOption3.disabled = false;
+                    btnOption1.classList.remove('opacity-50'); btnOption2.classList.remove('opacity-50'); btnOption3.classList.remove('opacity-50');
+                }, 300);
+            }, 500);
         }
 
-        function handleAnswer(selectedType) {
+        function handleChoice(optionIndex) {
             if (GameState.currentIndex >= GameState.questions.length || GameState.timeLeft <= 0) return;
 
+            const selectedChoice = GameState.currentOptions[optionIndex];
             const currentQ = GameState.questions[GameState.currentIndex];
-            const isCorrect = selectedType === currentQ.type;
+            const isCorrect = selectedChoice.type === 'host';
 
-            AudioEngine.sfxSwipe();
-            
-            // Visual Animation Class
-            if (selectedType === 'robot') {
-                activeCard.classList.add('animate-swipe-left');
-            } else {
-                activeCard.classList.add('animate-swipe-right');
-            }
+            appendMessage(selectedChoice.text, 'agent', selectedChoice.type);
 
-            // Game Logic
             GameState.history.push({
-                question: currentQ.text,
-                answer: selectedType,
+                customer: currentQ.customer,
+                answer: selectedChoice.type,
                 correct: isCorrect,
-                feedback: currentQ.feedback,
-                correctType: currentQ.type
+                feedback: currentQ.feedback
             });
 
             if (isCorrect) {
                 AudioEngine.sfxCorrect();
                 GameState.combo++;
+                // Skor bertambah berdasarkan hitungan combo
                 GameState.score += (100 * GameState.combo);
             } else {
                 AudioEngine.sfxWrong();
-                GameState.combo = 0;
-                GameState.timeLeft -= 5; 
+                GameState.combo = 0; // Combo putus karena salah
+                GameState.timeLeft -= 5;
                 
                 document.getElementById('screen-game').classList.add('animate-shake');
                 setTimeout(() => document.getElementById('screen-game').classList.remove('animate-shake'), 500);
                 
                 const penaltyInfo = document.createElement('div');
-                penaltyInfo.textContent = "-5s (Miskomunikasi!)";
-                penaltyInfo.className = "absolute text-red-500 font-bold top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 animate-float";
-                document.body.appendChild(penaltyInfo);
-                setTimeout(() => penaltyInfo.remove(), 1000);
+                penaltyInfo.innerHTML = '<span class="bg-red-600 px-3 py-1 rounded text-white font-bold text-sm">-5s (Marah!)</span>';
+                penaltyInfo.className = "absolute top-1/3 left-1/2 transform -translate-x-1/2 z-50 animate-float shadow-xl shadow-red-500/50";
+                document.getElementById('screen-game').appendChild(penaltyInfo);
+                setTimeout(() => penaltyInfo.remove(), 1500);
             }
 
             GameState.currentIndex++;
             updateHUD();
-
-            setTimeout(() => {
-                if (GameState.currentIndex < GameState.questions.length && GameState.timeLeft > 0) {
-                    renderCard();
-                } else {
-                    endGame();
-                }
-            }, 400); // Matches animation duration
+            renderNextChat();
         }
+
+        btnOption1.addEventListener('click', () => handleChoice(0));
+        btnOption2.addEventListener('click', () => handleChoice(1));
+        btnOption3.addEventListener('click', () => handleChoice(2));
 
         function endGame() {
             clearInterval(GameState.timerId);
@@ -647,176 +618,70 @@
             generateResultReport();
         }
 
-        // --- 6. DRAG & DROP EVENT LISTENERS ---
-        let isDragging = false;
-        let startX = 0;
-        let currentX = 0;
-
-        activeCard.addEventListener('pointerdown', (e) => {
-            isDragging = true;
-            startX = e.clientX;
-            activeCard.style.transition = 'none';
-            activeCard.setPointerCapture(e.pointerId);
-        });
-
-        activeCard.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            currentX = e.clientX - startX;
-            // Rotasi berdasar jarak tarik
-            const rotate = currentX * 0.05;
-            activeCard.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
-
-            // Beri feedback visual pada keranjang (Desktop Mode)
-            if (currentX < -50) {
-                document.getElementById('dropLeft').classList.add('bg-white/10', 'opacity-100');
-                document.getElementById('dropRight').classList.remove('bg-white/10', 'opacity-100');
-            } else if (currentX > 50) {
-                document.getElementById('dropRight').classList.add('bg-white/10', 'opacity-100');
-                document.getElementById('dropLeft').classList.remove('bg-white/10', 'opacity-100');
-            } else {
-                document.getElementById('dropLeft').classList.remove('bg-white/10', 'opacity-100');
-                document.getElementById('dropRight').classList.remove('bg-white/10', 'opacity-100');
-            }
-        });
-
-        activeCard.addEventListener('pointerup', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            activeCard.releasePointerCapture(e.pointerId);
-
-            // Reset keranjang UI
-            document.getElementById('dropLeft').classList.remove('bg-white/10', 'opacity-100');
-            document.getElementById('dropRight').classList.remove('bg-white/10', 'opacity-100');
-
-            // Cek ambang batas (threshold) untuk memastikan pilihan
-            if (currentX < -100) {
-                handleAnswer('robot'); // Swipe Kiri = SOP
-            } else if (currentX > 100) {
-                handleAnswer('host');  // Swipe Kanan = Extra Mile
-            } else {
-                // Tarikan tidak cukup jauh, kembalikan ke tengah
-                activeCard.style.transition = 'transform 0.3s ease';
-                activeCard.style.transform = 'translateX(0) rotate(0deg)';
-            }
-            currentX = 0;
-        });
-
-        activeCard.addEventListener('pointercancel', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            activeCard.releasePointerCapture(e.pointerId);
-            activeCard.style.transition = 'transform 0.3s ease';
-            activeCard.style.transform = 'translateX(0) rotate(0deg)';
-            currentX = 0;
-        });
-
-        // --- 7. FALLBACK CONTROLS (Buttons & Keyboard) ---
-        document.getElementById('btnLeft').addEventListener('click', () => handleAnswer('robot'));
-        document.getElementById('btnRight').addEventListener('click', () => handleAnswer('host'));
-
-        window.addEventListener('keydown', (e) => {
-            if (screens.game.classList.contains('hide')) return; // Hanya merespon jika sedang di layar game
-            if (e.key === 'ArrowLeft') {
-                handleAnswer('robot');
-            } else if (e.key === 'ArrowRight') {
-                handleAnswer('host');
-            }
-        });
-
-        // --- 8. RESULT GENERATION ---
+        // --- 6. RESULT & FEEDBACK ENGINE ---
         function generateResultReport() {
-            const correctAnswers = GameState.history.filter(h => h.correct).length;
-            const totalAnswers = GameState.history.length;
-            const accuracy = totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+            const total = GameState.history.length;
+            const correctCount = GameState.history.filter(h => h.correct).length;
+            const accuracy = total === 0 ? 0 : Math.round((correctCount / total) * 100);
 
+            // Tampilkan Identitas
+            document.getElementById('resultName').textContent = GameState.player.name;
+            document.getElementById('resultNik').textContent = GameState.player.nik;
+            
+            // Tampilkan Skor
             document.getElementById('finalScore').textContent = GameState.score;
-            document.getElementById('accuracyRate').textContent = accuracy + "%";
+            document.getElementById('accuracyRate').textContent = `${accuracy}%`;
 
-            // Title and Subtitle Logic
-            let title = "MISSION ACCOMPLISHED!";
-            let subtitle = "Mari kita lihat hasil filter komunikasi Anda.";
+            const titleEl = document.getElementById('resultTitle');
+            const subEl = document.getElementById('resultSubtitle');
             if (accuracy === 100) {
-                title = "PERFECT EMPATHY!";
-                subtitle = "Anda memiliki insting hospitality yang luar biasa jeli.";
-            } else if (accuracy >= 70) {
-                title = "GREAT JOB!";
-                subtitle = "Pemahaman Anda membedakan SOP dan Extra Mile sudah sangat baik.";
+                titleEl.textContent = "HOSPITALITY MASTER!";
+                titleEl.className = "font-space text-3xl font-bold text-space-neon mb-2 text-glow";
+                subEl.textContent = "Sempurna! Semua pelanggan merasa dihargai.";
+            } else if (accuracy >= 60) {
+                titleEl.textContent = "GOOD SUPPORT!";
+                titleEl.className = "font-space text-3xl font-bold text-green-400 mb-2";
+                subEl.textContent = "Cukup baik, tapi masih bisa lebih ramah lagi.";
             } else {
-                title = "NEEDS IMPROVEMENT";
-                subtitle = "Pelajari kembali perbedaan SOP dan Extra Mile pada hasil evaluasi di bawah.";
+                titleEl.textContent = "ESKALASI MANAJER!";
+                titleEl.className = "font-space text-3xl font-bold text-red-500 mb-2 text-glow-pink";
+                subEl.textContent = "Hati-hati! Gaya komunikasi Anda sangat kaku seperti Robot.";
             }
 
-            document.getElementById('resultTitle').textContent = title;
-            document.getElementById('resultSubtitle').textContent = subtitle;
-
-            // Badges System
-            const badgeContainer = document.getElementById('badgesList');
-            badgeContainer.innerHTML = '';
+            const badgesList = document.getElementById('badgesList');
+            badgesList.innerHTML = '';
             
-            if (accuracy >= 50) {
-                badgeContainer.innerHTML += `
-                    <div class="glass-panel p-2 rounded-lg text-center text-space-neon w-20">
-                        <i class="ph-fill ph-shield-check text-3xl mx-auto mb-1"></i>
-                        <p class="text-[10px] leading-tight">SOP Master</p>
-                    </div>`;
-            }
-            if (accuracy >= 80) {
-                badgeContainer.innerHTML += `
-                    <div class="glass-panel p-2 rounded-lg text-center text-space-pink w-20">
-                        <i class="ph-fill ph-heart text-3xl mx-auto mb-1"></i>
-                        <p class="text-[10px] leading-tight">Extra Mile</p>
-                    </div>`;
-            }
-            if (accuracy === 100) {
-                badgeContainer.innerHTML += `
-                    <div class="glass-panel p-2 rounded-lg text-center text-yellow-400 w-20">
-                        <i class="ph-fill ph-crown text-3xl mx-auto mb-1"></i>
-                        <p class="text-[10px] leading-tight">Perfect Host</p>
-                    </div>`;
-            }
-            if (accuracy < 50) {
-                badgeContainer.innerHTML = `<p class="text-xs text-gray-400 w-full text-center py-2">Belum ada lencana. Terus berlatih!</p>`;
+            if (total > 0) badgesList.innerHTML += `<div class="bg-gray-800 p-2 rounded-lg border border-gray-600 flex flex-col items-center w-24"><i class="ph-fill ph-headset text-3xl text-gray-400"></i><span class="text-[10px] mt-1 text-center leading-tight">Agent Baru</span></div>`;
+            if (accuracy >= 50) badgesList.innerHTML += `<div class="bg-indigo-900/50 p-2 rounded-lg border border-indigo-500 flex flex-col items-center w-24"><i class="ph-fill ph-shield-check text-3xl text-indigo-400"></i><span class="text-[10px] mt-1 text-center leading-tight">Pelindung Emosi</span></div>`;
+            if (accuracy >= 80) badgesList.innerHTML += `<div class="bg-space-pink/20 p-2 rounded-lg border border-space-pink flex flex-col items-center w-24"><i class="ph-fill ph-crown text-3xl text-space-pink text-glow-pink"></i><span class="text-[10px] mt-1 text-center leading-tight">Host Pro</span></div>`;
+
+            const feedbackContainer = document.getElementById('feedbackList');
+            feedbackContainer.innerHTML = '';
+            
+            if (GameState.history.length === 0) {
+                feedbackContainer.innerHTML = '<p class="text-sm text-gray-400 text-center">Anda tidak merespons satupun pesan pelanggan!</p>';
+                return;
             }
 
-            // Feedback List Generation
-            const feedbackList = document.getElementById('feedbackList');
-            feedbackList.innerHTML = '';
-            
             GameState.history.forEach((item, index) => {
                 const isCorrect = item.correct;
-                const icon = isCorrect 
-                    ? '<i class="ph-fill ph-check-circle text-green-400 text-3xl"></i>' 
-                    : '<i class="ph-fill ph-x-circle text-red-400 text-3xl"></i>';
-                const borderColor = isCorrect ? 'border-green-500/30' : 'border-red-500/30';
-                const bgColor = isCorrect ? 'bg-green-500/10' : 'bg-red-500/10';
-
-                const html = `
-                    <div class="${bgColor} border ${borderColor} rounded-xl p-4 flex gap-4 items-start shadow-sm">
-                        <div class="mt-1 flex-shrink-0">${icon}</div>
-                        <div class="flex-1">
-                            <p class="text-sm text-gray-200 mb-2 leading-relaxed">"${item.question}"</p>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-xs text-gray-400">Jawaban Anda:</span>
-                                <span class="text-xs font-bold uppercase px-2 py-1 rounded bg-black/40 ${item.answer === 'host' ? 'text-space-pink' : 'text-space-neon'}">
-                                    ${item.answer === 'host' ? 'Extra Mile' : 'SOP'}
-                                </span>
-                            </div>
-                            ${!isCorrect ? `
-                            <div class="flex items-center gap-2 mb-2">
-                                <span class="text-xs text-red-300">Seharusnya:</span>
-                                <span class="text-xs font-bold uppercase px-2 py-1 rounded bg-black/40 ${item.correctType === 'host' ? 'text-space-pink' : 'text-space-neon'}">
-                                    ${item.correctType === 'host' ? 'Extra Mile' : 'SOP'}
-                                </span>
-                            </div>
-                            ` : ''}
-                            <div class="mt-2 text-xs text-gray-300 bg-black/30 p-3 rounded-lg border border-white/5">
-                                <span class="font-bold text-white block mb-1">Feedback:</span>
-                                ${item.feedback}
+                const icon = isCorrect ? '<i class="ph-fill ph-check-circle text-green-400 text-xl mr-2 mt-1"></i>' : '<i class="ph-fill ph-x-circle text-red-500 text-xl mr-2 mt-1"></i>';
+                const bgClass = isCorrect ? 'bg-green-500/10 border-green-500/30' : 'bg-red-500/10 border-red-500/30';
+                
+                const card = `
+                    <div class="flex items-start p-3 border rounded-xl ${bgClass}">
+                        ${icon}
+                        <div class="w-full">
+                            <p class="text-xs text-gray-400 mb-1 border-b border-gray-700/50 pb-1">Skenario #${index+1}</p>
+                            <p class="text-xs italic text-gray-400 mt-2">Komplain Pelanggan:</p>
+                            <p class="text-sm font-semibold mb-2">"${item.customer}"</p>
+                            <div class="bg-gray-900/50 p-2 rounded text-xs text-gray-300 mt-2">
+                                <strong>Mengapa opsi ini ${isCorrect ? 'Benar' : 'Salah'}:</strong><br> ${item.feedback}
                             </div>
                         </div>
                     </div>
                 `;
-                feedbackList.innerHTML += html;
+                feedbackContainer.innerHTML += card;
             });
         }
     </script>
