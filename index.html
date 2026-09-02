@@ -111,7 +111,7 @@ coding:
             border: 1px solid rgba(255, 0, 122, 0.4);
             border-bottom-right-radius: 4px;
         }
-        .chat-agent-robot {
+        .chat-agent-transaksional {
             background: rgba(100, 116, 139, 0.2);
             border: 1px solid rgba(100, 116, 139, 0.5);
             border-bottom-right-radius: 4px;
@@ -170,8 +170,8 @@ coding:
             <div class="space-y-4 text-sm text-gray-200">
                 <p><strong>Perhatikan panjang jawaban!</strong> Semua opsi sengaja dibuat <strong>sama panjang</strong>. Anda harus benar-benar membaca isinya:</p>
                 <ul class="list-none space-y-2 pl-2">
-                    <li class="flex items-start"><i class="ph-fill ph-robot text-gray-400 mr-2 mt-1 text-lg"></i> <span><strong>Robot (Salah):</strong> Kaku, menyalahkan pelanggan, murni transaksional/SOP.</span></li>
-                    <li class="flex items-start"><i class="ph-fill ph-heart text-space-pink mr-2 mt-1 text-lg"></i> <span><strong>Tuan Rumah (Benar):</strong> Hangat, empatik, kolaboratif, dan proaktif.</span></li>
+                    <li class="flex items-start"><i class="ph-fill ph-transaksional text-gray-400 mr-2 mt-1 text-lg"></i> <span><strong>transaksional (Salah):</strong> Kaku, menyalahkan pelanggan, murni transaksional/SOP.</span></li>
+                    <li class="flex items-start"><i class="ph-fill ph-heart text-space-pink mr-2 mt-1 text-lg"></i> <span><strong>Hospitality (Benar):</strong> Hangat, empatik, kolaboratif, dan proaktif.</span></li>
                 </ul>
                 
                 <hr class="border-gray-700 my-4">
@@ -298,28 +298,28 @@ coding:
                 bad1: "Sistem kami memang sedang gangguan saat ini. Silakan Anda coba kembali beberapa jam kemudian atau hubungi kami besok.",
                 bad2: "Halo, dokumen gagal diunggah karena server sibuk. Mohon tunggu perbaikan selesai untuk melanjutkan proses unggahan Anda.",
                 host: "Maaf atas kendala ini Kak. Mari saya bantu proses manual lewat email saja ya agar kakak tidak perlu repot mencoba lagi.",
-                feedback: "Alih-alih menyuruh pelanggan menunggu sistem (Robot), Tuan Rumah menawarkan permohonan maaf dan solusi alternatif proaktif."
+                feedback: "Alih-alih menyuruh pelanggan menunggu sistem (transaksional), Hospitality menawarkan permohonan maaf dan solusi alternatif proaktif."
             },
             {
                 customer: "Permisi, berapa lama lagi ya kira-kira pesanan saya jadi?",
                 bad1: "Sesuai nomor urut pada tiket antrean, masih ada 5 pesanan di depan Anda. Silakan menunggu sampai nomor Anda dipanggil.",
                 bad2: "Pesanan Anda belum diproses karena masih terdapat 5 antrean lainnya. Harap bersabar menunggu giliran Anda dikerjakan.",
                 host: "Saat ini masih ada 5 antrean, Kak. Silakan duduk santai dulu, nanti begitu siap pasti akan langsung kami panggil ya.",
-                feedback: "Tuan Rumah menambahkan sentuhan personal dan mempersilakan pelanggan untuk bersantai sambil menunggu, bukan murni data."
+                feedback: "Hospitality menambahkan sentuhan personal dan mempersilakan pelanggan untuk bersantai sambil menunggu, bukan murni data."
             },
             {
                 customer: "Mas, ini aplikasinya kok lemot banget ya di HP saya?",
                 bad1: "Aplikasi lambat biasanya karena jaringan Anda buruk. Silakan periksa koneksi internet atau restart paksa aplikasi Anda.",
                 bad2: "Kendala tersebut bukan dari sistem kami. Pastikan memori HP Anda cukup dan sinyal internet Anda stabil saat digunakan.",
                 host: "Wah, maaf ya Kak bikin kurang nyaman. Boleh cek koneksinya? Kalau masih lemot, kita coba perbaiki aplikasinya bareng.",
-                feedback: "Robot terkesan menyalahkan pengguna/perangkatnya. Tuan Rumah menunjukkan empati dan menawarkan pendampingan kolaboratif."
+                feedback: "transaksional terkesan menyalahkan pengguna/perangkatnya. Hospitality menunjukkan empati dan menawarkan pendampingan kolaboratif."
             },
             {
                 customer: "Tolong dicek, tagihan bulan ini kok dobel?!",
                 bad1: "Jika tagihan ganda, silakan kirimkan bukti transfer dan nomor invoice agar sistem kami dapat melakukan proses validasi.",
                 bad2: "Tagihan dobel harus dilaporkan secara resmi dengan melampirkan bukti mutasi rekening supaya dana bisa dikembalikan full.",
                 host: "Astaga, maaf sekali atas hal ini, Kak. Boleh bantu kirimkan bukti bayarnya agar tim kami bisa segera memproses refund?",
-                feedback: "Robot merespons kepanikan dengan kaku dan birokratis. Tuan Rumah menunjukkan keterkejutan empatik dan kejelasan solusi."
+                feedback: "transaksional merespons kepanikan dengan kaku dan birokratis. Hospitality menunjukkan keterkejutan empatik dan kejelasan solusi."
             },
             {
                 customer: "Besok tokonya buka jam berapa ya?",
@@ -333,7 +333,7 @@ coding:
                 bad1: "Sesuai prosedur, akses akan diputus jika Bapak memilih berhenti. Pastikan tidak ada tagihan tertunggak di sistem kami.",
                 bad2: "Permintaan berhenti berlangganan Anda telah diterima. Proses ini membutuhkan waktu maksimal dua kali dua puluh empat jam.",
                 host: "Halo Bapak, saya paham kekecewaannya. Apa ada kendala khusus? Kami sangat siap mendengarkan dan mencarikan solusinya.",
-                feedback: "Menghadapi pelanggan marah dengan empati dan berusaha menahan pelanggan (Tuan Rumah), bukan langsung memutus (Robot)."
+                feedback: "Menghadapi pelanggan marah dengan empati dan berusaha menahan pelanggan (Hospitality), bukan langsung memutus (transaksional)."
             }
         ];
 
@@ -523,7 +523,7 @@ coding:
                 baseClasses += "chat-customer text-gray-200";
             } else {
                 if (type === 'host') baseClasses += "chat-agent-host text-white";
-                else baseClasses += "chat-agent-robot text-gray-300";
+                else baseClasses += "chat-agent-transaksional text-gray-300";
             }
             
             bubble.className = baseClasses;
@@ -556,8 +556,8 @@ coding:
                 
                 // Randomize 3 options
                 GameState.currentOptions = [
-                    { text: currentQ.bad1, type: 'robot' },
-                    { text: currentQ.bad2, type: 'robot' },
+                    { text: currentQ.bad1, type: 'transaksional' },
+                    { text: currentQ.bad2, type: 'transaksional' },
                     { text: currentQ.host, type: 'host' }
                 ].sort(() => Math.random() - 0.5);
 
@@ -649,7 +649,7 @@ coding:
             } else {
                 titleEl.textContent = "ESKALASI MANAJER!";
                 titleEl.className = "font-space text-3xl font-bold text-red-500 mb-2 text-glow-pink";
-                subEl.textContent = "Hati-hati! Gaya komunikasi Anda sangat kaku seperti Robot.";
+                subEl.textContent = "Hati-hati! Gaya komunikasi Anda sangat kaku seperti transaksional.";
             }
 
             const badgesList = document.getElementById('badgesList');
