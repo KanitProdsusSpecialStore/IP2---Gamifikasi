@@ -1,3 +1,7 @@
+link:
+https://kanitprodsusspecialstore.github.io/IP2---Gamifikasi/
+
+coding:
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -172,8 +176,8 @@
                 
                 <hr class="border-gray-700 my-4">
                 
-                <h3 class="font-bold text-space-neon">ðŸŽ® SISTEM SKOR & WAKTU:</h3>
-                <p>Waktu Anda <span class="text-yellow-400 font-bold">60 DETIK</span>.</p>
+                <h3 class="font-bold text-space-neon"> SISTEM SKOR & WAKTU:</h3>
+                <p>Waktu Anda <span class="text-yellow-400 font-bold">3 MENIT</span>.</p>
                 <ul class="list-disc pl-5 text-gray-400 space-y-1">
                     <li>Jawaban <strong>Benar</strong>: Poin meningkat dengan sistem COMBO!</li>
                     <li>Jawaban <strong>Salah</strong>: Waktu dipotong -5 Detik & Combo Hangus!</li>
@@ -204,7 +208,7 @@
                 <div class="text-right">
                     <div id="comboDisplay" class="text-xs font-bold text-space-pink mb-1 opacity-0 transition-opacity">COMBO x2!</div>
                     <div class="flex items-center justify-end text-yellow-400 font-space font-bold text-2xl">
-                        <i class="ph-fill ph-timer mr-1"></i> <span id="hudTime">60</span>s
+                        <i class="ph-fill ph-timer mr-1"></i> <span id="hudTime">180</span>s
                     </div>
                 </div>
             </div>
@@ -407,7 +411,7 @@
             player: { name: '', nik: '' },
             score: 0,
             combo: 0,
-            timeLeft: 60,
+            timeLeft: 180,
             timerId: null,
             currentIndex: 0,
             questions: [],
@@ -423,7 +427,7 @@
                 this.questions = array;
             },
             reset: function() {
-                this.score = 0; this.combo = 0; this.timeLeft = 60;
+                this.score = 0; this.combo = 0; this.timeLeft = 180;
                 this.currentIndex = 0; this.history = [];
                 this.shuffleQuestions();
                 document.getElementById('chatHistory').innerHTML = '';
@@ -687,3 +691,5 @@
     </script>
 </body>
 </html>
+
+
